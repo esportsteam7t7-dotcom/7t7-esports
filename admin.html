@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7T7 ESPORTS | Admin Panel</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#090612;
+    color:white;
+}
+
+header{
+    background:#170b29;
+    padding:20px;
+    text-align:center;
+    border-bottom:2px solid #a020f0;
+}
+
+header h1{
+    color:#c56aff;
+}
+
+.container{
+    max-width:1100px;
+    margin:auto;
+    padding:20px;
+}
+
+.card{
+    background:#170f25;
+    padding:20px;
+    border-radius:12px;
+    margin-bottom:20px;
+    border:1px solid #7020a0;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    background:#090612;
+    color:white;
+    border:1px solid #8735bd;
+    border-radius:7px;
+}
+
+button{
+    padding:10px 16px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+    margin:4px;
+}
+
+.login-btn{
+    background:#a020f0;
+    color:white;
+    width:100%;
+}
+
+.approve{
+    background:#00bd72;
+    color:white;
+}
+
+.reject{
+    background:#ed3030;
+    color:white;
+}
+
+.delete{
+    background:#a020f0;
+    color:white;
+}
+
+h2{
+    color:#c56aff;
+    margin-bottom:15px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:12px;
+}
+
+.stat{
+    background:#27133b;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+}
+
+.stat h1{
+    color:#d28aff;
+}
+
+.application{
+    background:#241431;
+    padding:15px;
+    margin:12px 0;
+    border-radius:10px;
+    border-left:4px solid #a020f0;
+    overflow-wrap:anywhere;
+}
+
+.hidden{
+    display:none;
+}
+
+.logout{
+    background:#e73535;
+    color:white;
+    float:right;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>⚡ 7T7 ESPORTS</h1>
+<p>ADMIN CONTROL PANEL</p>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+
+<div class="card" id="loginBox">
+
+<h2>🔐 Admin Login</h2>
+
+<input type="text" id="username"
+placeholder="Admin Username">
+
+<input type="password" id="password"
+placeholder="Admin Password">
+
+<button class="login-btn" onclick="login()">
+LOGIN
+</button>
+
+<p id="error" style="color:red;margin-top:10px"></p>
+
+</div>
+
+
+<!-- DASHBOARD -->
+
+<div id="dashboard" class="hidden">
+
+<button class="logout" onclick="logout()">
+LOGOUT
+</button>
+
+<br><br>
+
+<h2>Welcome Admin 👑</h2>
+
+<div class="stats">
+
+<div class="stat">
+<h1 id="total">0</h1>
+<p>Total Applications</p>
+</div>
+
+<div class="stat">
+<h1 id="approved">0</h1>
+<p>Approved</p>
+</div>
+
+<div class="stat">
+<h1 id="rejected">0</h1>
+<p>Rejected</p>
+</div>
+
+<div class="stat">
+<h1 id="pending">0</h1>
+<p>Pending</p>
+</div>
+
+</div>
+
+
+<br>
+
+<!-- APPLICATIONS -->
+
+<div class="card">
+
+<h2>📋 Player Applications</h2>
+
+<div id="applications"></div>
+
+</div>
+
+
+<!-- ADD PLAYER -->
+
+<div class="card">
+
+<h2>➕ Add New Player</h2>
+
+<input id="playerName"
+placeholder="Player Name">
+
+<input id="gameName"
+placeholder="Game Name">
+
+<input id="ign"
+placeholder="In Game Name">
+
+<input id="uid"
+placeholder="Player UID">
+
+<input id="role"
+placeholder="Player Role">
+
+<button class="login-btn"
+onclick="addPlayer()">
+ADD PLAYER
+</button>
+
+</div>
+
+
+<!-- PLAYER LIST -->
+
+<div class="card">
+
+<h2>👥 Manage Players</h2>
+
+<div id="players"></div>
+
+</div>
+
+</div>
+</div>
+
+
+<script>
+
+// ADMIN LOGIN
+
+function login(){
+
+let user=document.getElementById("username").value;
+let pass=document.getElementById("password").value;
+
+if(user==="admin" && pass==="admin123"){
+
+sessionStorage.setItem("7t7_admin","true");
+
+showDashboard();
+
+}else{
+
+document.getElementById("error").innerText=
+"Wrong Username or Password!";
+
+}
+
+}
+
+
+// DASHBOARD
+
+function showDashboard(){
+
+document.getElementById("loginBox").classList.add("hidden");
+
+document.getElementById("dashboard").classList.remove("hidden");
+
+loadData();
+
+}
+
+
+// LOGOUT
+
+function logout(){
+
+sessionStorage.removeItem("7t7_admin");
+
+location.reload();
+
+}
+
+
+// APPLICATION DATA
+
+function getApplications(){
+
+return JSON.parse(
+localStorage.getItem("7t7_applications") || "[]"
+);
+
+}
+
+
+// LOAD APPLICATIONS
+
+function loadData(){
+
+let apps=getApplications();
+
+let approved=apps.filter(a=>a.status==="Approved").length;
+
+let rejected=apps.filter(a=>a.status==="Rejected").length;
+
+let pending=apps.filter(a=>!a.status || a.status==="Pending").length;
+
+document.getElementById("total").innerText=apps.length;
+
+document.getElementById("approved").innerText=approved;
+
+document.getElementById("rejected").innerText=rejected;
+
+document.getElementById("pending").innerText=pending;
+
+let html="";
+
+apps.forEach((a,i)=>{
+
+html+=`
+
+<div class="application">
+
+<h3>${escapeHTML(a.name || a.playerName || "Unknown Player")}</h3>
+
+<p>🎮 Game: ${escapeHTML(a.game || a.gameName || "N/A")}</p>
+
+<p>IGN: ${escapeHTML(a.ign || "N/A")}</p>
+
+<p>UID: ${escapeHTML(a.uid || "N/A")}</p>
+
+<p>Role: ${escapeHTML(a.role || "N/A")}</p>
+
+<p>Experience: ${escapeHTML(a.experience || "N/A")}</p>
+
+<p>Facebook: ${escapeHTML(a.facebook || "N/A")}</p>
+
+<p>Email: ${escapeHTML(a.email || "N/A")}</p>
+
+<p>Status: <b>${escapeHTML(a.status || "Pending")}</b></p>
+
+<button class="approve" onclick="changeStatus(${i},'Approved')">
+APPROVE
+</button>
+
+<button class="reject" onclick="changeStatus(${i},'Rejected')">
+REJECT
+</button>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("applications").innerHTML=
+html || "<p>No Applications Found!</p>";
+
+loadPlayers();
+
+}
+
+
+// CHANGE STATUS
+
+function changeStatus(index,status){
+
+let apps=getApplications();
+
+apps[index].status=status;
+
+localStorage.setItem(
+"7t7_applications",
+JSON.stringify(apps)
+);
+
+loadData();
+
+}
+
+
+// ADD PLAYER
+
+function addPlayer(){
+
+let name=document.getElementById("playerName").value;
+
+let game=document.getElementById("gameName").value;
+
+let ign=document.getElementById("ign").value;
+
+let uid=document.getElementById("uid").value;
+
+let role=document.getElementById("role").value;
+
+if(!name || !game || !ign){
+
+alert("Please fill all required fields!");
+
+return;
+
+}
+
+let players=JSON.parse(
+localStorage.getItem("7t7_players") || "[]"
+);
+
+players.push({name,game,ign,uid,role});
+
+localStorage.setItem(
+"7t7_players",
+JSON.stringify(players)
+);
+
+alert("Player Added Successfully!");
+
+document.getElementById("playerName").value="";
+document.getElementById("gameName").value="";
+document.getElementById("ign").value="";
+document.getElementById("uid").value="";
+document.getElementById("role").value="";
+
+loadPlayers();
+
+}
+
+
+// LOAD PLAYERS
+
+function loadPlayers(){
+
+let players=JSON.parse(
+localStorage.getItem("7t7_players") || "[]"
+);
+
+let html="";
+
+players.forEach((p,i)=>{
+
+html+=`
+
+<div class="application">
+
+<h3>${escapeHTML(p.name)}</h3>
+
+<p>Game: ${escapeHTML(p.game)}</p>
+
+<p>IGN: ${escapeHTML(p.ign)}</p>
+
+<p>UID: ${escapeHTML(p.uid || "N/A")}</p>
+
+<p>Role: ${escapeHTML(p.role || "N/A")}</p>
+
+<button class="delete"
+onclick="deletePlayer(${i})">
+DELETE
+</button>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("players").innerHTML=
+html || "<p>No Players Added!</p>";
+
+}
+
+
+// DELETE PLAYER
+
+function deletePlayer(index){
+
+if(confirm("Delete this player?")){
+
+let players=JSON.parse(
+localStorage.getItem("7t7_players") || "[]"
+);
+
+players.splice(index,1);
+
+localStorage.setItem(
+"7t7_players",
+JSON.stringify(players)
+);
+
+loadPlayers();
+
+}
+
+}
+
+
+// SAFE HTML
+
+function escapeHTML(value){
+
+return String(value).replace(/[&<>"']/g,function(c){
+
+return {
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+
+}[c];
+
+});
+
+}
+
+
+// AUTO LOGIN SESSION
+
+if(sessionStorage.getItem("7t7_admin")==="true"){
+
+showDashboard();
+
+}
+
+</script>
+
+</body>
+</html>
