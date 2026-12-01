@@ -1,5 +1,5 @@
 // Paste your Supabase Project URL and Publishable Key. Never use Secret/service_role keys.
-const SUPABASE_URL = "coylkoogvtkkdjinpnut";
+const SUPABASE_URL = "https://coylkoogvtkkdjinpnut.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Odn5vca8C6mz6D9_rbKmPA_tcTDENdi";
 let db, profile;
 const $ = id => document.getElementById(id);
